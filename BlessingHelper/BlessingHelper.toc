@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Blessing Helper
+## Notes: Might, Wisdom and Kings above nearby players: see who is missing one and click to bless them.
+## Version: 1.6.3
+## SavedVariables: BlessingHelperDB
+## AddonCompartmentFunc: BlessingHelper_OpenSettings
+## IconTexture: Interface\AddOns\BlessingHelper\media\minimap.tga
+
+Icons.lua
+UI.lua
+Settings.lua
+ColorPicker.lua
+Minimap.lua
+Specs.lua
+Core.lua
