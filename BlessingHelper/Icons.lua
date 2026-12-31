@@ -59,7 +59,7 @@ function ns.NewIcon(parent, template, letter)
 
     local time = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     time:SetPoint("CENTER", 0, 0)
-    time:SetWidth(80)                -- room to spare: text that sizes itself can vanish on Forever
+    time:SetWidth(80)
     time:SetWordWrap(false)
 
     local tag = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")

@@ -33,17 +33,66 @@ function UI.Picture(parent, layer, file, sub)
     return t
 end
 
--- Always give text a box with room to spare (width) and a side to start from (align). Left to
--- measure itself, Forever can make the box a hair too narrow, and the word then vanishes.
+---------------------------------------------------------------- fonts
+
+-- The game reads an addon's own font only when something is first drawn in it, and text drawn
+-- before it has finished stays blank until it is written again. So every size is drawn once
+-- at login, on a frame that is shown but off the screen (a hidden one would load nothing).
+local FACES = { [false] = FONTS .. "FiraSans-Regular.ttf", [true] = FONTS .. "FiraSans-SemiBold.ttf" }
+local SAMPLE = "The quick brown fox jumps over the lazy dog, 0123456789 (%)"
+local loader = CreateFrame("Frame", nil, UIParent)
+loader:SetSize(600, 20)
+loader:SetPoint("TOP", UIParent, "BOTTOM", 0, -200)
+local samples = {}
+for _, face in pairs(FACES) do
+    for _, size in ipairs({ 12, 13, 14, 15, 18 }) do
+        local f = loader:CreateFontString(nil, "OVERLAY")
+        f:SetPoint("CENTER")
+        f:SetWidth(600)
+        f:SetFont(face, size, "")
+        if f:GetFont() then
+            f:SetText(SAMPLE)
+            samples[#samples + 1] = f
+        end
+    end
+end
+pcall(loader.RegisterEvent, loader, "LOADING_SCREEN_DISABLED")
+loader:SetScript("OnEvent", function() for _, f in ipairs(samples) do f:SetText(SAMPLE .. ".") end end)
+
+-- The safety net: writes every text again, a moment after a window has opened. It has to be a
+-- different text to count, so a space is added and taken away again.
+local texts = {}
+local function WriteAgain()
+    local written = {}
+    for _, f in ipairs(texts) do
+        local words = f:GetText()
+        if words and words ~= "" then
+            written[f] = words
+            f:SetText(words .. " ")
+        end
+    end
+    C_Timer.After(0, function()
+        for f, words in pairs(written) do
+            if f:GetText() == words .. " " then f:SetText(words) end     -- unless it has changed since
+        end
+    end)
+end
+function UI.Settle()
+    if not (C_Timer and C_Timer.After) then return end
+    for _, seconds in ipairs({ 0, 0.2, 1, 3 }) do C_Timer.After(seconds, WriteAgain) end
+end
+
+-- width: the room for the text. align: the side it starts from.
 function UI.Text(parent, size, color, words, bold, width, align)
     local f = parent:CreateFontString(nil, "OVERLAY")
-    f:SetFont(FONTS .. (bold and "FiraSans-SemiBold.ttf" or "FiraSans-Regular.ttf"), size, "")
+    f:SetFont(FACES[bold and true or false], size, "")
     if not f:GetFont() then f:SetFont(STANDARD_TEXT_FONT, size, "") end
     f:SetWidth(width)
     f:SetJustifyH(align or "LEFT")
     f:SetWordWrap(words:find("\n") ~= nil)
     f:SetTextColor(color[1], color[2], color[3])
     f:SetText(words)
+    texts[#texts + 1] = f
     return f
 end
 

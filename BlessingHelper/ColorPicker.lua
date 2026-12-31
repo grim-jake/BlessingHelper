@@ -160,4 +160,5 @@ function ns.OpenPicker(words, color, onChange, parent, y)
     box:ClearAllPoints()
     box:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -16, y)
     box:Show()
+    UI.Settle()
 end

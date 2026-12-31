@@ -360,7 +360,7 @@ local function Build()
     BuildStage()
     BuildMenu()
 
-    window:SetScript("OnShow", function() ns.RefreshSettings() end)
+    window:SetScript("OnShow", function() ns.RefreshSettings() UI.Settle() end)
     window:SetScript("OnHide", function() ns.ClosePicker() end)
     window:Hide()
 end
